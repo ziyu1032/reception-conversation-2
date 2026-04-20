@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Business Visit Simulator | KK Company</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1e3a2f 0%, #0f2a1f 100%);
+            font-family: 'Segoe UI', 'Poppins', 'Roboto', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .game-container {
+            max-width: 1100px;
+            width: 100%;
+            background: #fffef7;
+            border-radius: 48px;
+            box-shadow: 0 30px 45px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .game-header {
+            background: #2c5a4a;
+            padding: 20px 28px;
+            color: white;
+            border-bottom: 5px solid #f5c542;
+            position: relative;
+        }
+        .game-header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+        .game-header p {
+            margin: 8px 0 0;
+            opacity: 0.85;
+            font-size: 0.9rem;
+        }
+        .scene-badge {
+            display: inline-block;
+            background: #f5c542;
+            color: #1e3a2f;
+            padding: 5px 14px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-top: 12px;
+        }
+        .global-reset-btn {
+            position: absolute;
+            top: 20px;
+            right: 28px;
+            background: rgba(255,255,240,0.2);
+            border: 1px solid #f5c542;
+            color: white;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: bold;
+        }
+        .global-reset-btn:hover {
+            background: #f5c542;
+            color: #1e3a2f;
+        }
+
+        .prep-panel, .dialogue-panel {
+            padding: 24px 28px;
+            background: #fffcf5;
+        }
+        .scene-description {
+            background: #f0ebe0;
+            padding: 16px 20px;
+            border-radius: 28px;
+            margin-bottom: 24px;
+            font-size: 1rem;
+            color: #2c3e2b;
+            border-left: 8px solid #f5c542;
+        }
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 14px;
+            margin: 20px 0;
+        }
+        .item-card {
+            background: white;
+            border: 2px solid #ddd2bc;
+            border-radius: 60px;
+            padding: 12px 12px;
+            text-align: center;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+        .item-card.selected {
+            background: #2c5a4a;
+            border-color: #f5c542;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .item-card:hover {
+            transform: translateY(-2px);
+            background: #e8e0d0;
+        }
+        .submit-btn {
+            background: #f5c542;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 12px;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+        .submit-btn:hover {
+            background: #e0b43a;
+            transform: scale(0.98);
+        }
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .nav-btn {
+            background: #b7aa87;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+        .nav-btn:hover {
+            background: #9b8c6b;
+            color: white;
+        }
+        .error-msg {
+            background: #ffe1db;
+            color: #bc4e2c;
+            padding: 10px 16px;
+            border-radius: 28px;
+            margin-top: 16px;
+            font-size: 0.85rem;
+        }
+        .success-msg {
+            background: #d9f0e3;
+            color: #2c5a4a;
+            padding: 10px 16px;
+            border-radius: 28px;
+            margin-top: 16px;
+        }
+
+        .chat-area {
+            background: #fef5e8;
+            padding: 20px 24px;
+            max-height: 420px;
+            overflow-y: auto;
+            border-radius: 28px;
+            margin-bottom: 20px;
+            border: 1px solid #e5dcca;
+        }
+        .message {
+            display: flex;
+            margin-bottom: 18px;
+            animation: fadeSlide 0.2s ease;
+        }
+        .message.wang { justify-content: flex-end; }
+        .message.lucy, .message.liwei, .message.system { justify-content: flex-start; }
+        .bubble {
+            max-width: 80%;
+            padding: 10px 18px;
+            border-radius: 26px;
+            font-size: 0.95rem;
+            line-height: 1.45;
+        }
+        .wang .bubble { background: #2c5a4a; color: white; border-bottom-right-radius: 6px; }
+        .lucy .bubble { background: #e4e0d3; color: #1f2f28; border-bottom-left-radius: 6px; }
+        .liwei .bubble { background: #d4dfd9; color: #1e3a2f; border-bottom-left-radius: 6px; border-left: 3px solid #2c5a4a; }
+        .system .bubble { background: #f0e2ce; color: #8a6e45; font-style: italic; font-size: 0.8rem; }
+        .speaker-name { font-size: 0.7rem; font-weight: bold; margin-bottom: 4px; display: block; opacity: 0.8; }
+
+        .voice-zone {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f1ede5;
+            padding: 16px 20px;
+            border-radius: 80px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .voice-btn {
+            background: #2c5a4a;
+            border: none;
+            color: white;
+            font-weight: bold;
+            font-size: 1.3rem;
+            padding: 16px 32px;
+            border-radius: 60px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: 0.2s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .voice-btn:active { transform: scale(0.96); }
+        .voice-status {
+            font-size: 1rem;
+            color: #a5672e;
+            background: white;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 500;
+        }
+        .option-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        .opt-btn {
+            background: white;
+            border: 2px solid #cfc6b0;
+            border-radius: 60px;
+            padding: 12px 20px;
+            text-align: left;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .opt-btn:hover {
+            background: #f2ebdf;
+            border-color: #2c5a4a;
+            transform: translateX(5px);
+        }
+        .hide { display: none; }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(8px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            padding: 12px;
+            background: #e8e0d0;
+            color: #5e5a4c;
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="gameApp">
+    <div class="game-header">
+        <h1>✈️ KK Company · Beijing Business Visit</h1>
+        <p>Play as Wang Fang. First, prepare the right items for each scene, then handle the conversation.</p>
+        <div class="scene-badge" id="sceneBadge">Scene 1/4: Airport Reception</div>
+        <button id="globalResetBtnHeader" class="global-reset-btn">⟳ Full Restart</button>
+    </div>
+
+    <!-- PREPARATION SECTION -->
+    <div id="preparationPanel" class="prep-panel">
+        <div class="nav-buttons" id="prepNavButtons"></div>
+        <div class="scene-description" id="sceneDesc"></div>
+        <div class="items-grid" id="itemsGrid"></div>
+        <button id="submitPrepBtn" class="submit-btn">✅ Confirm & Proceed to Dialogue</button>
+        <div id="prepFeedback"></div>
+    </div>
+
+    <!-- DIALOGUE SECTION -->
+    <div id="dialoguePanel" class="dialogue-panel hide">
+        <div class="nav-buttons" id="dialogueNavButtons"></div>
+        <div class="chat-area" id="chatHistory"></div>
+        <div class="option-buttons" id="optionButtons"></div>
+        <div id="dialogueErrorArea"></div>
+        <div class="voice-zone">
+            <button class="voice-btn" id="holdToSpeakBtn">🎤 Hold to Speak 🎙️</button>
+            <div class="voice-status" id="voiceStatus">⚡ Press & hold, say the answer</div>
+        </div>
+    </div>
+    <footer>💡 Each scene: pick exactly 3 correct items → then talk to Lucy. Voice: hold & speak the exact option text.</footer>
+</div>
+
+<script>
+    // ---------- SCENE DATA (6 items per scene, 3 correct, 3 wrong - no hint in item names) ----------
+    const scenes = [
+        {
+            name: "Airport Reception",
+            description: "You are at Beijing Capital Airport to greet Lucy. Which 3 items would a professional host bring to welcome an international partner?",
+            correctItems: ["Business Cards", "Fresh Flowers", "Welcome Sign"],
+            wrongItems: ["Meeting Agenda", "Company Stamp", "Coffee Thermos"]
+        },
+        {
+            name: "Company Tour & Meeting",
+            description: "Today Lucy visits KK Company office. Prepare essential items for a productive business tour and meeting.",
+            correctItems: ["Product Samples", "Sales Data Report", "Notebook & Pen"],
+            wrongItems: ["Staff ID Badges", "Projector Remote", "Breakfast Snacks"]
+        },
+        {
+            name: "Business Dinner",
+            description: "Evening at a traditional Chinese restaurant. Which items show good hospitality and fit a formal dinner?",
+            correctItems: ["Small Gift", "Wine Glasses", "Menu Knowledge"],
+            wrongItems: ["Formal Blazer", "Dinner Reservation Sheet", "Business Contract"]
+        },
+        {
+            name: "Seeing Off at Airport",
+            description: "Lucy is departing. What would a thoughtful host prepare for a warm farewell?",
+            correctItems: ["Farewell Card", "Small Souvenir", "Luggage Tag"],
+            wrongItems: ["Airport Map", "Currency Voucher", "Packing Tape"]
+        }
+    ];
+
+    // Build allItems array for each scene by combining correct + wrong and then shuffle
+    function getAllItemsShuffled(sceneIdx) {
+        const scene = scenes[sceneIdx];
+        let combined = [...scene.correctItems, ...scene.wrongItems];
+        for (let i = combined.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [combined[i], combined[j]] = [combined[j], combined[i]];
+        }
+        return combined;
+    }
+
+    // ---------- DIALOGUE STEPS (unchanged, each step has 3 options) ----------
+    const dialogueStepsByScene = [
+        [ // Airport
+            { correct: "Excuse me, are you Lucy from the United States? I’m Wang Fang from KK Company. Nice to meet you.", distractors: ["Hey Lucy, you must be tired. Let's go hotel.", "Hello, are you the new manager? I'm Lucy."], aiSeq: [{speaker:"lucy", text:"Yes, I am. Nice to meet you."}] },
+            { correct: "Nice to meet you too. Welcome to Beijing.", distractors: ["Nice to meet you. Where's your luggage?", "Thank you. How was flight? I'm busy."], aiSeq: [{speaker:"lucy", text:"Thank you very much for picking me up at the airport."}] },
+            { correct: "My pleasure. By the way, how was your trip?", distractors: ["My pleasure. The weather is cold.", "No problem. Did you sleep well on plane?"], aiSeq: [{speaker:"lucy", text:"I’m good. The service was great."}] },
+            { correct: "Is this your first visit here?", distractors: ["Do you often travel to Beijing for business?", "Have you seen Great Wall yet?"], aiSeq: [{speaker:"lucy", text:"Yes, it's my first time in Beijing."}] },
+            { correct: "It is good of you to visit us. Thank you for sparing the time. I know you have a busy itinerary.", distractors: ["You should rest now. We won't meet tomorrow.", "It's a pity you are busy, let's cancel meeting."], aiSeq: [{speaker:"lucy", text:"I enjoy coming to Beijing. And I am looking forward to my visit to your company."}] }
+        ],
+        [ // Company tour
+            { correct: "Good morning, Lucy. Did you rest well?", distractors: ["Morning! Ready to work immediately?", "Hello, did you oversleep?"], aiSeq: [{speaker:"lucy", text:"Good morning. Yes, the hotel was very comfortable."}] },
+            { correct: "I’m glad. Today, my colleague Li Wei will join us for the tour and meeting.", distractors: ["I'm glad. But Li Wei is sick today.", "Okay. You will meet alone."], aiSeq: [{speaker:"liwei", text:"Nice to meet you, Lucy. I’m Li Wei, the sales manager at KK."},{speaker:"lucy", text:"Nice to meet you as well."}] },
+            { correct: "Let’s begin with our showroom. As you know, KK specializes in skincare and makeup.", distractors: ["Let's go to the parking lot first.", "We don't have showroom here."], aiSeq: [{speaker:"lucy", text:"Yes, I’m particularly interested in your best-selling products."},{speaker:"liwei", text:"We’d like to show you two of our most popular series. First, the skincare line called “Qing Lu.” It is very popular among women aged 18 to 30."}] },
+            { correct: "Many customers tell us it leaves their skin feeling soft and fresh, without any greasiness. On our live streams, this series often sells out within minutes.", distractors: ["The product is very cheap and low quality.", "We never sell on live streams, only offline."], aiSeq: [{speaker:"liwei", text:"Our live-stream host demonstrates the product, and viewers love how quickly it absorbs. We have received many positive comments, such as “my skin looks brighter” and “perfect for everyday use.”"},{speaker:"lucy", text:"That sounds very promising. What about your makeup products?"}] },
+            { correct: "Our top makeup series is “Yan Zhi,” which includes lipsticks, eyeshadows, and foundations. Young working women and college students are its biggest fans.", distractors: ["Our makeup series is only for elderly people.", "We don't have any lipsticks or eyeshadows."], aiSeq: [{speaker:"liwei", text:"During live streams, viewers frequently mention that the lipstick stays on all day but feels lightweight. One popular comment is, “Finally, a lipstick that doesn’t dry out my lips.”"},{speaker:"wangfang", text:"(Wang Fang continues) The eyeshadow palette is also very well received. Many buyers say the colors work well for both daily looks and evening parties. In one live-stream event, we sold over 5,000 units in just two hours."},{speaker:"lucy", text:"Wow, that’s impressive. It seems your products truly resonate with customers."},{speaker:"liwei", text:"Yes, we listen carefully to customer feedback. Shall we move to the meeting room for our business discussion?"},{speaker:"lucy", text:"Certainly."}] },
+            { correct: "Based on your market in the United States, we believe the “Qing Lu” and “Yan Zhi” series would be a great fit.", distractors: ["Your market is too small for our products, sorry.", "We refuse to work with US companies."], aiSeq: [{speaker:"liwei", text:"We can offer exclusive packaging or gift sets for your region. We also provide live-stream training materials if you plan to sell through social media."},{speaker:"lucy", text:"That’s very helpful. Do you have sales data and customer reviews that I can take back with me?"}] },
+            { correct: "Yes, we have prepared a report for you. It includes sales figures, customer age groups, and selected comments from our live-stream viewers.", distractors: ["No, we don't share data with foreign partners.", "Maybe next time, too secret."], aiSeq: [{speaker:"liwei", text:"We can also arrange to send sample products to your team for testing."},{speaker:"lucy", text:"Perfect. I believe we can start with a trial order. Let’s go over the details."}] },
+            { correct: "Great. We will send you a formal proposal by the end of this week.", distractors: ["Maybe we will send proposal next year.", "We cannot make any proposal without payment."], aiSeq: [{speaker:"lucy", text:"I look forward to it. Thank you both for your thorough introduction."},{speaker:"liwei", text:"Our pleasure. We are very excited to work with you."}] }
+        ],
+        [ // Business dinner
+            { correct: "Lucy, please have a seat. Li Wei will join us as well.", distractors: ["Sit down there and don't speak.", "You can stand while we eat dinner."], aiSeq: [{speaker:"liwei", text:"I hope you enjoy Chinese cuisine."},{speaker:"lucy", text:"I love it. Thank you both for inviting me."}] },
+            { correct: "Let me order a few specialties. Would you like to try the Beijing roast duck?", distractors: ["I will order the cheapest food for you.", "You cannot choose. I decide menu."], aiSeq: [{speaker:"lucy", text:"Yes, I’ve heard a lot about it."},{speaker:"wangfang_auto", text:"(Wang Fang to waiter) Beijing roast duck, seasonal vegetables, and a light soup, please."},{speaker:"liwei", text:"How do you like the food?"},{speaker:"lucy", text:"It’s delicious. Thank you for your hospitality."}] },
+            { correct: "Cheers to our future partnership!", distractors: ["Drink up! No more business talk.", "I don't like toasting with guests."], aiSeq: [{speaker:"lucy", text:"Cheers!"},{speaker:"liwei", text:"By the way, based on our discussion today, we are very confident about the trial order. We can also provide ongoing live-stream support."},{speaker:"lucy", text:"That would be a great help. Our team is still new to live-stream selling."}] },
+            { correct: "We can share our host’s scripts and tips. Our “Qing Lu” series alone received over 10,000 positive comments in the last live stream.", distractors: ["We don't have any scripts or tips to share.", "Our live stream got zero positive comments."], aiSeq: [{speaker:"liwei", text:"And “Yan Zhi” lipsticks were rated “most comfortable” by our viewers. We can send you video clips for reference."},{speaker:"lucy", text:"Fantastic. I will report back to my headquarters with your proposal."}] },
+            { correct: "Would you like some dessert? We have jasmine tea pudding.", distractors: ["No dessert for international guests.", "Dessert will be extra charge."], aiSeq: [{speaker:"lucy", text:"Yes, please. That sounds light and refreshing."},{speaker:"liwei", text:"I’m glad you are enjoying your stay. After dinner, we will drive you back to the hotel."},{speaker:"lucy", text:"You are both very kind. Thank you for everything today."}] }
+        ],
+        [ // Seeing off (Lucy initiates first)
+            { correct: "I know you must be excited to go home after such a long business trip.", distractors: ["Finally you are leaving, goodbye forever.", "Please never visit us again."], aiSeq: [{speaker:"lucy", text:"Sure. I really appreciate your hospitality. It has been a very pleasant and productive trip."}] },
+            { correct: "It's very kind of you to say so. We are looking forward to hearing from you soon.", distractors: ["I don't care about your feedback.", "Please leave now, I'm busy."], aiSeq: [{speaker:"lucy", text:"Oh, they are calling the passengers to board the plane now. Thank you for seeing me off."}] },
+            { correct: "Have a safe and pleasant journey home. Bye-bye.", distractors: ["Good riddance! Hope your flight delayed.", "I wish your flight gets canceled."], aiSeq: [{speaker:"lucy", text:"Thank you. Bye-bye."}] }
+        ]
+    ];
+
+    // -------------------- GLOBAL STATE --------------------
+    let currentSceneIdx = 0;
+    let dialogueStepIndex = 0;
+    let dialogueStepsArray = [];
+    let currentCorrectText = "";
+    let currentOptionsArray = [];
+    let currentAllItems = [];      // shuffled items for current scene prep
+    let selectedItemsSet = new Set();
+    let recognition = null;
+    let isRecognizing = false;
+
+    // DOM elements
+    const prepPanel = document.getElementById('preparationPanel');
+    const dialoguePanel = document.getElementById('dialoguePanel');
+    const sceneBadge = document.getElementById('sceneBadge');
+    const sceneDescDiv = document.getElementById('sceneDesc');
+    const itemsGrid = document.getElementById('itemsGrid');
+    const prepFeedback = document.getElementById('prepFeedback');
+    const submitPrepBtn = document.getElementById('submitPrepBtn');
+    const chatHistory = document.getElementById('chatHistory');
+    const optionButtonsDiv = document.getElementById('optionButtons');
+    const dialogueErrorArea = document.getElementById('dialogueErrorArea');
+    const holdBtn = document.getElementById('holdToSpeakBtn');
+    const voiceStatusSpan = document.getElementById('voiceStatus');
+    const prepNavButtons = document.getElementById('prepNavButtons');
+    const dialogueNavButtons = document.getElementById('dialogueNavButtons');
+    const globalResetBtn = document.getElementById('globalResetBtnHeader');
+
+    // Helper functions
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function addMessage(speaker, text) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `message ${speaker}`;
+        let speakerLabel = '';
+        if (speaker === 'wang') speakerLabel = '👩‍💼 Wang Fang';
+        else if (speaker === 'lucy') speakerLabel = '🤝 Lucy (AI)';
+        else if (speaker === 'liwei') speakerLabel = '📊 Li Wei';
+        else if (speaker === 'system') speakerLabel = 'ℹ️';
+        msgDiv.innerHTML = `<div class="bubble"><span class="speaker-name">${speakerLabel}</span>${escapeHtml(text)}</div>`;
+        chatHistory.appendChild(msgDiv);
+        chatHistory.scrollTop = chatHistory.scrollHeight;
+    }
+
+    function addSystemMessage(text) {
+        addMessage('system', text);
+    }
+
+    function processAiSequence(seq) {
+        for (let item of seq) {
+            if (item.speaker === 'lucy') addMessage('lucy', item.text);
+            else if (item.speaker === 'liwei') addMessage('liwei', item.text);
+            else if (item.speaker === 'wangfang' || item.speaker === 'wangfang_auto') addMessage('wang', item.text);
+            else addMessage('system', item.text);
+        }
+    }
+
+    // Dialogue rendering (3 options random order)
+    function renderDialogueOptions() {
+        if (dialogueStepIndex >= dialogueStepsArray.length) {
+            finishCurrentSceneAndAdvance();
+            return;
+        }
+        const step = dialogueStepsArray[dialogueStepIndex];
+        currentCorrectText = step.correct;
+        const opts = [step.correct, ...step.distractors];
+        for (let i = opts.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [opts[i], opts[j]] = [opts[j], opts[i]];
+        }
+        currentOptionsArray = opts;
+        optionButtonsDiv.innerHTML = '';
+        opts.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'opt-btn';
+            btn.innerText = opt;
+            btn.addEventListener('click', () => handleDialogueChoice(opt));
+            optionButtonsDiv.appendChild(btn);
+        });
+        dialogueErrorArea.innerHTML = '';
+    }
+
+    async function handleDialogueChoice(selected) {
+        if (selected !== currentCorrectText) {
+            dialogueErrorArea.innerHTML = `<div class="error-msg">❌ Incorrect. That reply is wrong or inappropriate. Try again!</div>`;
+            return;
+        }
+        dialogueErrorArea.innerHTML = '';
+        addMessage('wang', selected);
+        const step = dialogueStepsArray[dialogueStepIndex];
+        processAiSequence(step.aiSeq);
+        dialogueStepIndex++;
+        if (dialogueStepIndex < dialogueStepsArray.length) {
+            renderDialogueOptions();
+        } else {
+            finishCurrentSceneAndAdvance();
+        }
+    }
+
+    function finishCurrentSceneAndAdvance() {
+        addSystemMessage(`✅ Scene ${currentSceneIdx+1} completed! Moving to next scene...`);
+        currentSceneIdx++;
+        if (currentSceneIdx < scenes.length) {
+            showPreparationForCurrentScene();
+        } else {
+            prepPanel.classList.remove('hide');
+            dialoguePanel.classList.add('hide');
+            prepFeedback.innerHTML = `<div class="success-msg">🏆 CONGRATULATIONS! You successfully hosted Lucy through all four stages! 🏆<br>Press "Full Restart" to play again.</div>`;
+            itemsGrid.innerHTML = '';
+            submitPrepBtn.disabled = true;
+            sceneBadge.innerText = `COMPLETE! 🎉`;
+            prepNavButtons.innerHTML = '';
+        }
+    }
+
+    // Preparation UI
+    function buildPrepUI() {
+        const scene = scenes[currentSceneIdx];
+        sceneBadge.innerText = `Scene ${currentSceneIdx+1}/4: ${scene.name}`;
+        sceneDescDiv.innerText = scene.description;
+        // shuffle items for randomness
+        currentAllItems = getAllItemsShuffled(currentSceneIdx);
+        selectedItemsSet.clear();
+        itemsGrid.innerHTML = '';
+        currentAllItems.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'item-card';
+            card.innerText = item;
+            card.addEventListener('click', () => {
+                if (selectedItemsSet.has(item)) {
+                    selectedItemsSet.delete(item);
+                    card.classList.remove('selected');
+                } else {
+                    if (selectedItemsSet.size < 3) {
+                        selectedItemsSet.add(item);
+                        card.classList.add('selected');
+                    } else {
+                        prepFeedback.innerHTML = `<div class="error-msg">⚠️ You can only select 3 items per scene. Deselect one first.</div>`;
+                        setTimeout(() => { if(prepFeedback.innerHTML.includes("only select 3")) prepFeedback.innerHTML = ''; }, 1500);
+                    }
+                }
+            });
+            itemsGrid.appendChild(card);
+        });
+        prepFeedback.innerHTML = '';
+        // setup navigation buttons for preparation panel
+        let navHtml = '';
+        if (currentSceneIdx > 0) {
+            navHtml += `<button id="prepPrevSceneBtn" class="nav-btn">← Return to Previous Scene</button>`;
+        }
+        prepNavButtons.innerHTML = navHtml;
+        if (currentSceneIdx > 0) {
+            document.getElementById('prepPrevSceneBtn')?.addEventListener('click', () => goToPreviousScene());
+        }
+    }
+
+    function checkPreparation() {
+        const scene = scenes[currentSceneIdx];
+        const correctSet = new Set(scene.correctItems);
+        if (selectedItemsSet.size !== 3) {
+            prepFeedback.innerHTML = `<div class="error-msg">❌ Please select exactly 3 items.</div>`;
+            return;
+        }
+        let correctCount = 0;
+        for (let item of selectedItemsSet) {
+            if (correctSet.has(item)) correctCount++;
+        }
+        if (correctCount === 3) {
+            prepFeedback.innerHTML = `<div class="success-msg">✓ Perfect preparation! Now enter the dialogue with Lucy.</div>`;
+            setTimeout(() => startDialogueForCurrentScene(), 800);
+        } else {
+            prepFeedback.innerHTML = `<div class="error-msg">❌ Wrong selection. Some items are inappropriate for this scene. Try again!</div>`;
+        }
+    }
+
+    function startDialogueForCurrentScene() {
+        prepPanel.classList.add('hide');
+        dialoguePanel.classList.remove('hide');
+        chatHistory.innerHTML = '';
+        dialogueStepIndex = 0;
+        dialogueStepsArray = dialogueStepsByScene[currentSceneIdx];
+        if (currentSceneIdx === 3) {
+            addMessage('lucy', "All my luggage is checked in. I guess I'm all set to go.");
+            addSystemMessage("✈️ Lucy started the conversation at the airport. Now respond appropriately.");
+        } else {
+            addSystemMessage(`✨ Scene ${currentSceneIdx+1}: ${scenes[currentSceneIdx].name} - Start the conversation.`);
+        }
+        renderDialogueOptions();
+        // setup dialogue navigation buttons
+        let navHtml = `<button id="dialogueBackToPrepBtn" class="nav-btn">↺ Back to Scene Preparation (restart current)</button>`;
+        if (currentSceneIdx > 0) {
+            navHtml += `<button id="dialoguePrevSceneBtn" class="nav-btn">← Back to Previous Scene</button>`;
+        }
+        dialogueNavButtons.innerHTML = navHtml;
+        document.getElementById('dialogueBackToPrepBtn')?.addEventListener('click', () => backToPreparation());
+        document.getElementById('dialoguePrevSceneBtn')?.addEventListener('click', () => goToPreviousSceneFromDialogue());
+    }
+
+    function showPreparationForCurrentScene() {
+        prepPanel.classList.remove('hide');
+        dialoguePanel.classList.add('hide');
+        buildPrepUI();
+    }
+
+    function backToPreparation() {
+        if (recognition && isRecognizing) recognition.stop();
+        prepPanel.classList.remove('hide');
+        dialoguePanel.classList.add('hide');
+        buildPrepUI();
+        prepFeedback.innerHTML = `<div class="error-msg">↺ Returned to item selection. Choose 3 correct items again to proceed.</div>`;
+    }
+
+    function goToPreviousScene() {
+        if (currentSceneIdx <= 0) return;
+        currentSceneIdx--;
+        dialogueStepIndex = 0;
+        showPreparationForCurrentScene();
+        addSystemMessage(`🔙 Moved back to ${scenes[currentSceneIdx].name}. Please prepare items again.`);
+    }
+
+    function goToPreviousSceneFromDialogue() {
+        if (recognition && isRecognizing) recognition.stop();
+        goToPreviousScene();
+    }
+
+    function fullGameRestart() {
+        currentSceneIdx = 0;
+        dialogueStepIndex = 0;
+        selectedItemsSet.clear();
+        if (recognition && isRecognizing) recognition.abort();
+        showPreparationForCurrentScene();
+    }
+
+    // Voice recognition
+    function initSpeech() {
+        if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+            voiceStatusSpan.innerText = "❌ Speech not supported";
+            holdBtn.disabled = true;
+            return;
+        }
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SpeechRecognition();
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.lang = 'en-US';
+        recognition.onstart = () => {
+            isRecognizing = true;
+            voiceStatusSpan.innerText = "🎙️ Listening... speak option";
+            holdBtn.style.background = "#f5a623";
+        };
+        recognition.onerror = () => {
+            voiceStatusSpan.innerText = "⚠️ Error, retry";
+            isRecognizing = false;
+            holdBtn.style.background = "#2c5a4a";
+        };
+        recognition.onend = () => {
+            isRecognizing = false;
+            holdBtn.style.background = "#2c5a4a";
+            setTimeout(() => {
+                if (voiceStatusSpan.innerText.includes("Listening")) voiceStatusSpan.innerText = "🎤 Hold to speak";
+            }, 500);
+        };
+        recognition.onresult = (event) => {
+            const spoken = event.results[0][0].transcript.trim().toLowerCase();
+            voiceStatusSpan.innerText = `🗣️ "${spoken}" → checking...`;
+            let matched = null;
+            for (let opt of currentOptionsArray) {
+                const normOpt = opt.toLowerCase().replace(/[^\w\s]/g, '');
+                const normSpoken = spoken.replace(/[^\w\s]/g, '');
+                if (normOpt === normSpoken || opt.toLowerCase() === spoken) {
+                    matched = opt;
+                    break;
+                }
+            }
+            if (matched) {
+                voiceStatusSpan.innerText = `✅ Recognized!`;
+                handleDialogueChoice(matched);
+            } else {
+                voiceStatusSpan.innerText = `❌ No match. Try clicking or rephrase.`;
+                dialogueErrorArea.innerHTML = `<div class="error-msg">Voice didn't match any option. Please tap an option or speak exact text.</div>`;
+                setTimeout(() => {
+                    if (dialogueErrorArea.innerHTML.includes("Voice didn't match")) dialogueErrorArea.innerHTML = '';
+                }, 2000);
+            }
+            recognition.stop();
+        };
+    }
+
+    function attachVoiceEvents() {
+        if (!recognition) return;
+        let pressTimer = null;
+        const start = () => {
+            if (!dialoguePanel.classList.contains('hide') && dialogueStepIndex < dialogueStepsArray.length) {
+                try { recognition.start(); } catch(e) {}
+            }
+        };
+        const cancel = () => {
+            if (pressTimer) clearTimeout(pressTimer);
+            if (recognition && isRecognizing) recognition.stop();
+        };
+        holdBtn.addEventListener('mousedown', (e) => { e.preventDefault(); pressTimer = setTimeout(start, 50); });
+        holdBtn.addEventListener('mouseup', cancel);
+        holdBtn.addEventListener('mouseleave', cancel);
+        holdBtn.addEventListener('touchstart', (e) => { e.preventDefault(); pressTimer = setTimeout(start, 50); });
+        holdBtn.addEventListener('touchend', cancel);
+    }
+
+    submitPrepBtn.addEventListener('click', checkPreparation);
+    globalResetBtn.addEventListener('click', fullGameRestart);
+    initSpeech();
+    attachVoiceEvents();
+    fullGameRestart();
+</script>
+</body>
+</html>
